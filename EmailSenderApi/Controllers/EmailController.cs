@@ -1,4 +1,6 @@
-﻿using MailKit.Net.Smtp;
+﻿using EmailSenderApi.DTO;
+using EmailSenderApi.EmailService;
+using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,26 +13,19 @@ namespace EmailSenderApi.Controllers
     [ApiController]
     public class EmailController : ControllerBase
     {
+        private readonly IEmailService emailService;
+
+        public EmailController(IEmailService emailService)
+        {
+            this.emailService = emailService;
+        }
 
         [HttpPost("sendEmail")]
 
-        public IActionResult SendEmail(string body)
+        public IActionResult SendEmail(RequestDTO request)
         {
+            var result = emailService.SendEmail(request);
 
-            var email = new MimeMessage();
-            email.From.Add(MailboxAddress.Parse("jordan.gerhold90@ethereal.email"));
-            email.To.Add(MailboxAddress.Parse("jordan.gerhold90@ethereal.email"));
-
-            var message = "<b>Hello,</b><br><br>This is a test email sent from the EmailSenderApi.<br><br>Best regards,<br>EmailSenderApi Team";
-            email.Subject = "Testing  Email";
-            email.Body = new TextPart(TextFormat.Html) { Text = body };
-
-            using var smtp = new SmtpClient();
-            smtp.Connect("smtp.ethereal.email", 587, SecureSocketOptions.StartTls);
-
-            smtp.Authenticate("jordan.gerhold90@ethereal.email", "WcrMRM8SZRWUCsJRdZ");
-            smtp.Send(new SmtpSendRequest(email));
-            smtp.Disconnect(true);
 
             return Ok("mail sent");
         }
